@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DanceFlow - Training</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0f0f1a;
+            color: white;
+        }
+        .navbar {
+            background: rgba(255,255,255,0.05);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .navbar h1 { color: #e94560; font-size: 1.5rem; }
+        .btn-back {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        .container { padding: 30px; }
+        h2 { margin-bottom: 20px; font-size: 1.5rem; }
+        .form-box {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        .form-box h3 { margin-bottom: 20px; color: #e94560; }
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            color: white;
+            font-size: 0.95rem;
+            outline: none;
+        }
+        .btn-submit {
+            background: #e94560;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        .training-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            transition: border-color 0.2s;
+        }
+        .training-card:hover { border-color: #e94560; }
+        .training-card h4 { color: #e94560; font-size: 1.1rem; margin-bottom: 10px; }
+        .training-card p { color: rgba(255,255,255,0.6); font-size: 0.85rem; margin-bottom: 6px; }
+        .success-msg { color: #00c864; margin-top: 10px; display: none; }
+        .role-notice {
+            background: rgba(255,165,0,0.1);
+            border: 1px solid rgba(255,165,0,0.3);
+            border-radius: 10px;
+            padding: 12px 20px;
+            color: orange;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>💃 DanceFlow</h1>
+        <a href="dashboard.html" class="btn-back">← Back to Dashboard</a>
+    </div>
+
+    <div class="container">
+        <h2>Training Sessions</h2>
+
+        <div class="role-notice" id="viewOnlyNotice" style="display:none">
+            👁️ You have view-only access. Only coaches and admins can add training sessions.
+        </div>
+
+        <div class="form-box" id="addTrainingForm">
+            <h3>Add Training Session</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" id="title" placeholder="Session title" />
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="date" />
+                </div>
+                <div class="form-group">
+                    <label>Time</label>
+                    <input type="time" id="time" />
+                </div>
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" id="location" placeholder="Studio or venue" />
+                </div>
+                <div class="form-group">
+                    <label>Trainer ID</label>
+                    <input type="number" id="trainer" placeholder="Trainer user ID" />
+                </div>
+            </div>
+            <div class="form-group" style="margin-bottom:15px">
+                <label>Description</label>
+                <textarea id="description" rows="3" placeholder="Session description"></textarea>
+            </div>
+            <button class="btn-submit" onclick="addTraining()">Add Session</button>
+            <div class="success-msg" id="successMsg">✅ Training session added!</div>
+        </div>
+
+        <div class="form-box">
+            <h3>All Training Sessions</h3>
+            <div class="cards-grid" id="trainingCards">
+                <p style="color:rgba(255,255,255,0.3)">Loading...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('token');
+        const role = localStorage.getItem('role');
+        if (!token) window.location.href = 'login.html';
+
+        const headers = {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        };
+
+        // Role based access
+        if (role === 'artist') {
+            document.getElementById('addTrainingForm').style.display = 'none';
+            document.getElementById('viewOnlyNotice').style.display = 'block';
+        }
+
+        document.getElementById('date').valueAsDate = new Date();
+
+        async function loadTraining() {
+            const res = await fetch('http://127.0.0.1:8000/api/training/', { headers });
+            const data = await res.json();
+            const container = document.getElementById('trainingCards');
+            if (data.length === 0) {
+                container.innerHTML = '<p style="color:rgba(255,255,255,0.3)">No sessions found</p>';
+                return;
+            }
+            container.innerHTML = data.map(t => `
+                <div class="training-card">
+                    <h4>🏋️ ${t.title}</h4>
+                    <p>📅 Date: ${t.date}</p>
+                    <p>⏰ Time: ${t.time}</p>
+                    <p>📍 Location: ${t.location}</p>
+                    <p>👤 Trainer ID: ${t.trainer || 'Not assigned'}</p>
+                    <p>📝 ${t.description || 'No description'}</p>
+                </div>
+            `).join('');
+        }
+
+        async function addTraining() {
+            const body = {
+                title: document.getElementById('title').value,
+                date: document.getElementById('date').value,
+                time: document.getElementById('time').value + ':00',
+                location: document.getElementById('location').value,
+                description: document.getElementById('description').value,
+                trainer: parseInt(document.getElementById('trainer').value),
+                participants: []
+            };
+            const res = await fetch('http://127.0.0.1:8000/api/training/', {
+                method: 'POST',
+                headers,
+                body: JSON.stringify(body)
+            });
+            if (res.ok) {
+                document.getElementById('successMsg').style.display = 'block';
+                setTimeout(() => document.getElementById('successMsg').style.display = 'none', 3000);
+                loadTraining();
+            }
+        }
+
+        loadTraining();
+    </script>
+</body>
+</html>

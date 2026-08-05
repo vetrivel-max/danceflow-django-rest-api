@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DanceFlow - Attendance</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0f0f1a;
+            color: white;
+        }
+        .navbar {
+            background: rgba(255,255,255,0.05);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .navbar h1 { color: #e94560; font-size: 1.5rem; }
+        .btn-back {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        .container { padding: 30px; }
+        h2 { margin-bottom: 20px; font-size: 1.5rem; }
+        .form-box {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        .form-box h3 { margin-bottom: 20px; color: #e94560; }
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+        }
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            color: white;
+            font-size: 0.95rem;
+            outline: none;
+        }
+        .form-group select option { background: #1a1a2e; }
+        .btn-submit {
+            background: #e94560;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        th { color: #e94560; font-size: 0.85rem; text-transform: uppercase; }
+        td { color: rgba(255,255,255,0.8); font-size: 0.9rem; }
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .badge-present { background: rgba(0,200,100,0.2); color: #00c864; }
+        .badge-absent { background: rgba(233,69,96,0.2); color: #e94560; }
+        .badge-late { background: rgba(255,165,0,0.2); color: orange; }
+        .success-msg { color: #00c864; margin-top: 10px; display: none; }
+        .role-notice {
+            background: rgba(255,165,0,0.1);
+            border: 1px solid rgba(255,165,0,0.3);
+            border-radius: 10px;
+            padding: 12px 20px;
+            color: orange;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>💃 DanceFlow</h1>
+        <a href="dashboard.html" class="btn-back">← Back to Dashboard</a>
+    </div>
+
+    <div class="container">
+        <h2>Attendance Management</h2>
+
+        <!-- Mark Attendance — Only for coach and admin -->
+        <div id="markAttendanceSection">
+            <div class="role-notice" id="viewOnlyNotice" style="display:none">
+                👁️ You have view-only access. Only coaches and admins can mark attendance.
+            </div>
+
+            <div class="form-box" id="markAttendanceForm">
+                <h3>Mark Attendance</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>User ID</label>
+                        <input type="number" id="userId" placeholder="Enter user ID" />
+                    </div>
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="date" />
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="status">
+                            <option value="present">Present</option>
+                            <option value="absent">Absent</option>
+                            <option value="late">Late</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Notes</label>
+                        <input type="text" id="notes" placeholder="Optional notes" />
+                    </div>
+                </div>
+                <button class="btn-submit" onclick="markAttendance()">Mark Attendance</button>
+                <div class="success-msg" id="successMsg">✅ Attendance marked successfully!</div>
+            </div>
+        </div>
+
+        <div class="form-box">
+            <h3>Attendance Records</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody id="attendanceTable">
+                    <tr><td colspan="5" style="text-align:center;
+                    color:rgba(255,255,255,0.3)">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const token = localStorage.getItem('token');
+        const role = localStorage.getItem('role');
+        if (!token) window.location.href = 'login.html';
+
+        const headers = {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        };
+
+        // Role based access
+        if (role === 'artist') {
+            document.getElementById('markAttendanceForm').style.display = 'none';
+            document.getElementById('viewOnlyNotice').style.display = 'block';
+        }
+
+        document.getElementById('date').valueAsDate = new Date();
+
+        async function loadAttendance() {
+            const res = await fetch('http://127.0.0.1:8000/api/attendance/', { headers });
+            const data = await res.json();
+            const tbody = document.getElementById('attendanceTable');
+            if (data.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:rgba(255,255,255,0.3)">No records found</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.map(a => `
+                <tr>
+                    <td>${a.id}</td>
+                    <td>User ${a.user}</td>
+                    <td>${a.date}</td>
+                    <td><span class="badge badge-${a.status}">${a.status}</span></td>
+                    <td>${a.notes || '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        async function markAttendance() {
+            const userId = document.getElementById('userId').value;
+            const dateValue = document.getElementById('date').value;
+            const status = document.getElementById('status').value;
+            const notes = document.getElementById('notes').value;
+
+            if (!userId || !dateValue) {
+                alert('Please fill in all required fields!');
+                return;
+            }
+
+            const body = {
+                user: parseInt(userId),
+                date: dateValue,
+                status: status,
+                notes: notes
+            };
+
+            try {
+                const res = await fetch('http://127.0.0.1:8000/api/attendance/', {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify(body)
+                });
+                if (res.ok) {
+                    document.getElementById('successMsg').style.display = 'block';
+                    setTimeout(() => document.getElementById('successMsg').style.display = 'none', 3000);
+                    document.getElementById('userId').value = '';
+                    document.getElementById('notes').value = '';
+                    loadAttendance();
+                } else {
+                    const err = await res.json();
+                    alert('Error: ' + JSON.stringify(err));
+                }
+            } catch (err) {
+                alert('Cannot connect to server!');
+            }
+        }
+
+        loadAttendance();
+    </script>
+</body>
+</html>

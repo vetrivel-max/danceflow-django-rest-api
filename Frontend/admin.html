@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DanceFlow - Admin Panel</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0f0f1a;
+            color: white;
+        }
+        .navbar {
+            background: rgba(255,255,255,0.05);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .navbar h1 { color: #e94560; font-size: 1.5rem; }
+        .btn-back {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        .container { padding: 30px; }
+        h2 { margin-bottom: 5px; font-size: 1.5rem; }
+        .subtitle {
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 25px;
+            font-size: 0.9rem;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .stat-box {
+            background: rgba(233,69,96,0.1);
+            border: 1px solid rgba(233,69,96,0.3);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+        .stat-box .number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #e94560;
+        }
+        .stat-box .label {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+        .form-box {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+        .form-box h3 {
+            margin-bottom: 20px;
+            color: #e94560;
+            font-size: 1.1rem;
+        }
+        .create-user-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 12px;
+            align-items: end;
+        }
+        .create-user-grid .field label {
+            display: block;
+            color: rgba(255,255,255,0.6);
+            font-size: 0.82rem;
+            margin-bottom: 6px;
+        }
+        .create-user-grid input,
+        .create-user-grid select {
+            width: 100%;
+            padding: 10px 12px;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 8px;
+            color: white;
+            font-size: 0.9rem;
+            outline: none;
+        }
+        .create-user-grid input:focus,
+        .create-user-grid select:focus {
+            border-color: #e94560;
+        }
+        .create-user-grid select option {
+            background: #1a1a2e;
+        }
+        .btn-create {
+            background: #e94560;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            white-space: nowrap;
+            height: 40px;
+        }
+        .btn-create:hover { background: #c73652; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        th { color: #e94560; font-size: 0.85rem; text-transform: uppercase; }
+        td { color: rgba(255,255,255,0.8); font-size: 0.9rem; }
+        tr:hover { background: rgba(255,255,255,0.03); }
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .badge-admin  { background: rgba(233,69,96,0.2);   color: #e94560; }
+        .badge-artist { background: rgba(0,200,100,0.2);   color: #00c864; }
+        .badge-coach  { background: rgba(59,130,246,0.2);  color: #60a5fa; }
+        .btn-delete {
+            background: rgba(233,69,96,0.2);
+            color: #e94560;
+            border: 1px solid rgba(233,69,96,0.3);
+            padding: 5px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .btn-delete:hover { background: rgba(233,69,96,0.4); }
+        .btn-role {
+            background: rgba(0,200,100,0.2);
+            color: #00c864;
+            border: 1px solid rgba(0,200,100,0.3);
+            padding: 5px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            margin-right: 5px;
+        }
+        .btn-role:hover { background: rgba(0,200,100,0.4); }
+        .alert {
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            margin-top: 14px;
+            display: none;
+        }
+        .alert-success {
+            background: rgba(34,197,94,0.15);
+            border: 1px solid rgba(34,197,94,0.3);
+            color: #22c55e;
+        }
+        .alert-error {
+            background: rgba(233,69,96,0.15);
+            border: 1px solid rgba(233,69,96,0.3);
+            color: #e94560;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <h1>💃 DanceFlow — Admin Panel</h1>
+        <a href="dashboard.html" class="btn-back">← Back to Dashboard</a>
+    </div>
+
+    <div class="container">
+        <h2>Admin Panel</h2>
+        <p class="subtitle">Manage users, roles and system data</p>
+
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat-box">
+                <div class="number" id="totalUsers">-</div>
+                <div class="label">Total Users</div>
+            </div>
+            <div class="stat-box">
+                <div class="number" id="totalAttendance">-</div>
+                <div class="label">Attendance Records</div>
+            </div>
+            <div class="stat-box">
+                <div class="number" id="totalPerformances">-</div>
+                <div class="label">Performances</div>
+            </div>
+            <div class="stat-box">
+                <div class="number" id="totalInjuries">-</div>
+                <div class="label">Injury Reports</div>
+            </div>
+            <div class="stat-box">
+                <div class="number" id="totalTraining">-</div>
+                <div class="label">Training Sessions</div>
+            </div>
+        </div>
+
+        <!-- ✅ Create Coach / Admin Account -->
+        <div class="form-box">
+            <h3>➕ Create Coach / Admin Account</h3>
+            <div class="create-user-grid">
+                <div class="field">
+                    <label>Username</label>
+                    <input type="text" id="newUsername" placeholder="Enter username">
+                </div>
+                <div class="field">
+                    <label>Password</label>
+                    <input type="password" id="newPassword" placeholder="Min 8 chars, 1 number, 1 upper">
+                </div>
+                <div class="field">
+                    <label>Role</label>
+                    <select id="newRole">
+                        <option value="coach">Coach</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div>
+                    <button class="btn-create" onclick="createUser()">Create</button>
+                </div>
+            </div>
+            <div class="alert alert-success" id="createSuccess"></div>
+            <div class="alert alert-error" id="createError"></div>
+        </div>
+
+        <!-- User Management -->
+        <div class="form-box">
+            <h3>👥 User Management</h3>
+            <div class="alert alert-success" id="successMsg"></div>
+            <div class="alert alert-error" id="errorMsg"></div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Role</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTable">
+                    <tr>
+                        <td colspan="4" style="text-align:center;
+                            color:rgba(255,255,255,0.3)">Loading...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Audit Log -->
+        <div class="form-box">
+            <h3>📋 Audit Log — Recent Actions</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Action</th>
+                        <th>Details</th>
+                        <th>IP Address</th>
+                        <th>Time</th>
+                    </tr>
+                </thead>
+                <tbody id="auditTable">
+                    <tr>
+                        <td colspan="5" style="text-align:center;
+                            color:rgba(255,255,255,0.3)">Loading...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script>
+        const token = localStorage.getItem('token');
+        const role  = localStorage.getItem('role');
+
+        if (!token) { window.location.href = 'login.html'; }
+        if (role !== 'admin') {
+            alert('Access denied! Admins only.');
+            window.location.href = 'dashboard.html';
+        }
+
+        const headers = {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        };
+
+        // ========== LOAD ALL STATS ==========
+        async function loadStats() {
+            try {
+                const [users, att, perf, inj, train] = await Promise.all([
+                    fetch('http://127.0.0.1:8000/api/users/', { headers }),
+                    fetch('http://127.0.0.1:8000/api/attendance/', { headers }),
+                    fetch('http://127.0.0.1:8000/api/performances/', { headers }),
+                    fetch('http://127.0.0.1:8000/api/injuries/', { headers }),
+                    fetch('http://127.0.0.1:8000/api/training/', { headers })
+                ]);
+
+                const usersData = await users.json();
+                const attData   = await att.json();
+                const perfData  = await perf.json();
+                const injData   = await inj.json();
+                const trainData = await train.json();
+
+                document.getElementById('totalUsers').textContent       = usersData.length;
+                document.getElementById('totalAttendance').textContent  = attData.length;
+                document.getElementById('totalPerformances').textContent = perfData.length;
+                document.getElementById('totalInjuries').textContent    = injData.length;
+                document.getElementById('totalTraining').textContent    = trainData.length;
+
+                loadUsersTable(usersData);
+            } catch (err) {
+                console.error('Error loading stats:', err);
+            }
+        }
+
+        // ========== LOAD USERS TABLE ==========
+        function loadUsersTable(users) {
+            const tbody = document.getElementById('usersTable');
+            if (users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center">No users found</td></tr>';
+                return;
+            }
+            tbody.innerHTML = users.map(u => `
+                <tr>
+                    <td>${u.id}</td>
+                    <td>${u.username}</td>
+                    <td><span class="badge badge-${u.role}">${u.role}</span></td>
+                    <td>
+                        <button class="btn-role"
+                            onclick="changeRole(${u.id}, '${u.role}')">
+                            Change Role
+                        </button>
+                        <button class="btn-delete"
+                            onclick="deleteUser(${u.id}, '${u.username}')">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // ========== CREATE COACH / ADMIN ==========
+        async function createUser() {
+            const username = document.getElementById('newUsername').value.trim();
+            const password = document.getElementById('newPassword').value;
+            const newRole  = document.getElementById('newRole').value;
+
+            if (!username || !password) {
+                showCreateMsg('❌ Username and password are required', 'error');
+                return;
+            }
+            if (password.length < 8) {
+                showCreateMsg('❌ Password must be at least 8 characters', 'error');
+                return;
+            }
+            if (!/[A-Z]/.test(password)) {
+                showCreateMsg('❌ Password must contain at least one uppercase letter', 'error');
+                return;
+            }
+            if (!/[0-9]/.test(password)) {
+                showCreateMsg('❌ Password must contain at least one number', 'error');
+                return;
+            }
+
+            const res = await fetch('http://127.0.0.1:8000/api/admin-create-user/', {
+                method: 'POST',
+                headers,
+                body: JSON.stringify({ username, password, role: newRole })
+            });
+
+            const data = await res.json();
+
+            if (res.ok) {
+                showCreateMsg(`✅ ${data.message}`, 'success');
+                document.getElementById('newUsername').value = '';
+                document.getElementById('newPassword').value = '';
+                loadStats(); // refresh user table
+            } else {
+                showCreateMsg('❌ ' + (data.error || 'Failed to create user'), 'error');
+            }
+        }
+
+        function showCreateMsg(msg, type) {
+            const success = document.getElementById('createSuccess');
+            const error   = document.getElementById('createError');
+            if (type === 'success') {
+                success.textContent = msg;
+                success.style.display = 'block';
+                error.style.display = 'none';
+                setTimeout(() => success.style.display = 'none', 3000);
+            } else {
+                error.textContent = msg;
+                error.style.display = 'block';
+                success.style.display = 'none';
+                setTimeout(() => error.style.display = 'none', 4000);
+            }
+        }
+
+        // ========== CHANGE ROLE ==========
+        async function changeRole(userId, currentRole) {
+            const roles = ['artist', 'coach', 'admin'];
+            const next  = roles[(roles.indexOf(currentRole) + 1) % roles.length];
+            if (!window.confirm(`Change role to "${next}"?`)) return;
+
+            const res = await fetch(`http://127.0.0.1:8000/api/users/${userId}/`, {
+                method: 'PATCH',
+                headers,
+                body: JSON.stringify({ role: next })
+            });
+
+            if (res.ok) {
+                showTableMsg('✅ Role updated successfully!', 'success');
+                loadStats();
+            } else {
+                showTableMsg('❌ Failed to update role', 'error');
+            }
+        }
+
+        // ========== DELETE USER ==========
+        async function deleteUser(userId, username) {
+            if (!window.confirm(`Delete "${username}"? This cannot be undone.`)) return;
+
+            const res = await fetch(`http://127.0.0.1:8000/api/users/${userId}/`, {
+                method: 'DELETE',
+                headers
+            });
+
+            if (res.ok || res.status === 204) {
+                showTableMsg('✅ User deleted successfully!', 'success');
+                loadStats();
+            } else {
+                showTableMsg('❌ Failed to delete user', 'error');
+            }
+        }
+
+        function showTableMsg(msg, type) {
+            const success = document.getElementById('successMsg');
+            const error   = document.getElementById('errorMsg');
+            if (type === 'success') {
+                success.textContent = msg;
+                success.style.display = 'block';
+                error.style.display = 'none';
+                setTimeout(() => success.style.display = 'none', 3000);
+            } else {
+                error.textContent = msg;
+                error.style.display = 'block';
+                success.style.display = 'none';
+                setTimeout(() => error.style.display = 'none', 3000);
+            }
+        }
+
+        // ========== AUDIT LOG ==========
+        async function loadAuditLog() {
+            try {
+                const res  = await fetch('http://127.0.0.1:8000/api/audit-logs/', { headers });
+                const data = await res.json();
+                const tbody = document.getElementById('auditTable');
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center">No logs found</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = data.map(log => `
+                    <tr>
+                        <td>${log.user}</td>
+                        <td><span class="badge badge-${
+                            log.action === 'failed_login' ? 'admin' : 'artist'
+                        }">${log.action}</span></td>
+                        <td>${log.details || '-'}</td>
+                        <td>${log.ip_address || '-'}</td>
+                        <td>${new Date(log.timestamp).toLocaleString('en-SG',
+                            { timeZone: 'Asia/Singapore' })}</td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                console.error('Error loading audit log:', err);
+            }
+        }
+
+        loadStats();
+        loadAuditLog();
+    </script>
+</body>
+</html>

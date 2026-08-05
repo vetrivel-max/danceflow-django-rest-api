@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DanceFlow — Dance Group Management System</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#06070c;
+  --surface:#0d0f18;
+  --surface2:#131620;
+  --border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.12);
+  --text:#eef0f8;
+  --muted:#5e6880;
+  --muted2:#8a94a8;
+  --red:#e8415a;
+  --gold:#c9a84c;
+  --blue:#4f72f5;
+  --green:#1db87a;
+}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'DM Sans',sans-serif;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* AMBIENT */
+.ambient{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.amb-c{position:absolute;border-radius:50%;filter:blur(120px);opacity:0.08;}
+.amb-c:nth-child(1){width:700px;height:700px;background:var(--red);top:-200px;right:-200px;animation:ambi 18s ease-in-out infinite;}
+.amb-c:nth-child(2){width:500px;height:500px;background:var(--gold);bottom:-150px;left:-150px;animation:ambi 22s ease-in-out infinite reverse;}
+.amb-c:nth-child(3){width:350px;height:350px;background:var(--blue);top:45%;left:35%;animation:ambi 15s ease-in-out infinite 3s;}
+@keyframes ambi{0%,100%{transform:translate(0,0) scale(1);}33%{transform:translate(30px,-40px) scale(1.08);}66%{transform:translate(-20px,20px) scale(0.95);}}
+.dot-grid{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(255,255,255,0.055) 1px,transparent 1px);
+  background-size:36px 36px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black 40%,transparent 100%);
+}
+
+/* NAVBAR */
+.navbar{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  height:66px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 56px;
+  background:rgba(6,7,12,0.82);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.nb-brand{display:flex;align-items:center;gap:11px;text-decoration:none;}
+.nb-logo{width:38px;height:38px;border-radius:10px;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;}
+.nb-name{font-family:'Playfair Display',serif;font-size:19px;font-weight:700;color:var(--text);letter-spacing:-0.3px;}
+.nb-nav{display:flex;align-items:center;gap:28px;}
+.nb-nav a{font-size:13.5px;color:var(--muted2);text-decoration:none;transition:color 0.2s;}
+.nb-nav a:hover{color:var(--text);}
+.nb-actions{display:flex;align-items:center;gap:10px;}
+.btn-ghost{
+  padding:8px 18px;border-radius:8px;font-size:13.5px;
+  font-family:'DM Sans',sans-serif;color:var(--muted2);
+  background:transparent;border:1px solid var(--border2);
+  cursor:pointer;text-decoration:none;transition:all 0.2s;
+  display:inline-flex;align-items:center;
+}
+.btn-ghost:hover{color:var(--text);background:rgba(255,255,255,0.05);}
+.btn-red{
+  padding:8px 20px;border-radius:8px;font-size:13.5px;font-weight:500;
+  font-family:'DM Sans',sans-serif;color:#fff;background:var(--red);border:none;
+  cursor:pointer;text-decoration:none;
+  box-shadow:0 4px 20px rgba(232,65,90,0.3);
+  transition:all 0.2s;display:inline-flex;align-items:center;gap:6px;
+}
+.btn-red:hover{opacity:0.88;box-shadow:0 8px 30px rgba(232,65,90,0.42);transform:translateY(-1px);}
+
+/* HERO */
+.hero{
+  position:relative;z-index:1;
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  padding:110px 24px 80px;
+  text-align:center;
+}
+.hero-inner{max-width:860px;margin:0 auto;}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:5px 16px 5px 8px;
+  background:rgba(232,65,90,0.08);
+  border:1px solid rgba(232,65,90,0.2);
+  border-radius:40px;
+  font-size:11.5px;letter-spacing:0.8px;text-transform:uppercase;
+  color:var(--red);margin-bottom:30px;
+  animation:fadeUp 0.7s ease both;
+}
+.badge-dot{width:20px;height:20px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:10px;}
+.hero-h1{
+  font-family:'Playfair Display',serif;
+  font-size:72px;font-weight:900;
+  line-height:1.04;letter-spacing:-2.5px;
+  margin-bottom:26px;
+  animation:fadeUp 0.7s ease 0.1s both;
+}
+.hero-h1 em{
+  font-style:italic;
+  background:linear-gradient(120deg,var(--red) 0%,var(--gold) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero-p{
+  font-size:17px;line-height:1.75;color:var(--muted2);
+  max-width:580px;margin:0 auto 44px;
+  animation:fadeUp 0.7s ease 0.18s both;
+}
+.hero-cta{
+  display:flex;align-items:center;justify-content:center;
+  gap:12px;flex-wrap:wrap;
+  animation:fadeUp 0.7s ease 0.26s both;
+}
+.cta-main{
+  padding:14px 34px;border-radius:10px;
+  font-size:15px;font-weight:600;font-family:'DM Sans',sans-serif;
+  color:#fff;background:var(--red);border:none;cursor:pointer;
+  text-decoration:none;box-shadow:0 8px 30px rgba(232,65,90,0.38);
+  transition:all 0.2s;display:inline-flex;align-items:center;gap:8px;
+}
+.cta-main:hover{opacity:0.9;transform:translateY(-2px);box-shadow:0 14px 40px rgba(232,65,90,0.5);}
+.cta-sec{
+  padding:14px 34px;border-radius:10px;
+  font-size:15px;font-weight:500;font-family:'DM Sans',sans-serif;
+  color:var(--text);background:transparent;
+  border:1px solid var(--border2);cursor:pointer;
+  text-decoration:none;transition:all 0.2s;
+  display:inline-flex;align-items:center;gap:8px;
+}
+.cta-sec:hover{background:rgba(255,255,255,0.05);transform:translateY(-2px);}
+
+/* METRICS */
+.metrics-box{
+  display:inline-flex;
+  border:1px solid var(--border2);
+  border-radius:16px;overflow:hidden;
+  background:var(--surface);
+  margin-top:56px;
+  animation:fadeUp 0.7s ease 0.34s both;
+}
+.metric{padding:22px 38px;text-align:center;border-right:1px solid var(--border);}
+.metric:last-child{border-right:none;}
+.metric-val{font-family:'Playfair Display',serif;font-size:38px;font-weight:900;line-height:1;margin-bottom:5px;}
+.mv-red{color:var(--red);}
+.mv-gold{color:var(--gold);}
+.mv-blue{color:var(--blue);}
+.mv-green{color:var(--green);}
+.metric-lbl{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;}
+
+/* SECTIONS */
+.sec{position:relative;z-index:1;padding:110px 60px;max-width:1240px;margin:0 auto;}
+.sec-tag{font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--red);display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.sec-tag::before{content:'';width:22px;height:1px;background:var(--red);}
+.sec-h2{font-family:'Playfair Display',serif;font-size:46px;font-weight:900;letter-spacing:-1.5px;line-height:1.1;margin-bottom:16px;}
+.sec-lead{font-size:15.5px;color:var(--muted2);line-height:1.75;max-width:500px;margin-bottom:56px;}
+
+/* MODULES */
+.modules-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;}
+.mod-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:20px;padding:32px;
+  display:flex;gap:22px;align-items:flex-start;
+  transition:all 0.25s;text-decoration:none;color:inherit;
+}
+.mod-card:hover{border-color:rgba(255,255,255,0.16);transform:translateY(-3px);box-shadow:0 24px 64px rgba(0,0,0,0.45);}
+.mod-icon{width:52px;height:52px;flex-shrink:0;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;}
+.mod-card:nth-child(1) .mod-icon{background:rgba(232,65,90,0.1);}
+.mod-card:nth-child(2) .mod-icon{background:rgba(201,168,76,0.1);}
+.mod-card:nth-child(3) .mod-icon{background:rgba(79,114,245,0.1);}
+.mod-card:nth-child(4) .mod-icon{background:rgba(29,184,122,0.1);}
+.mod-title{font-size:16px;font-weight:500;margin-bottom:6px;}
+.mod-desc{font-size:13px;color:var(--muted2);line-height:1.7;}
+.mod-pill{display:inline-flex;margin-top:12px;font-size:10px;letter-spacing:0.5px;text-transform:uppercase;padding:3px 10px;border-radius:20px;}
+.mod-card:nth-child(1) .mod-pill{background:rgba(232,65,90,0.1);color:var(--red);}
+.mod-card:nth-child(2) .mod-pill{background:rgba(201,168,76,0.1);color:var(--gold);}
+.mod-card:nth-child(3) .mod-pill{background:rgba(79,114,245,0.1);color:var(--blue);}
+.mod-card:nth-child(4) .mod-pill{background:rgba(29,184,122,0.1);color:var(--green);}
+
+/* SECURITY */
+.sec-belt{position:relative;z-index:1;padding:0 60px 110px;max-width:1240px;margin:0 auto;}
+.sec-wrap{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:24px;padding:60px;
+  display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;
+}
+.sec-list{display:flex;flex-direction:column;gap:14px;}
+.sec-row{
+  display:flex;align-items:flex-start;gap:14px;
+  padding:14px 18px;
+  background:rgba(255,255,255,0.02);
+  border:1px solid var(--border);border-radius:12px;
+  transition:border-color 0.2s,background 0.2s;
+}
+.sec-row:hover{border-color:rgba(232,65,90,0.25);background:rgba(232,65,90,0.03);}
+.sec-ico{
+  width:34px;height:34px;flex-shrink:0;
+  border-radius:9px;background:rgba(232,65,90,0.1);
+  border:1px solid rgba(232,65,90,0.18);
+  display:flex;align-items:center;justify-content:center;font-size:15px;
+}
+.sec-row h4{font-size:13px;font-weight:500;margin-bottom:2px;}
+.sec-row p{font-size:11.5px;color:var(--muted);line-height:1.5;}
+
+/* ROLES */
+.roles-wrap{position:relative;z-index:1;padding:0 60px 110px;max-width:1240px;margin:0 auto;}
+.roles-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:52px;}
+.role-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:20px;padding:36px 30px;
+  transition:all 0.25s;position:relative;overflow:hidden;
+}
+.role-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:20px 20px 0 0;}
+.role-card:nth-child(1)::after{background:var(--red);}
+.role-card:nth-child(2)::after{background:var(--gold);}
+.role-card:nth-child(3)::after{background:var(--blue);}
+.role-card:hover{transform:translateY(-4px);box-shadow:0 28px 72px rgba(0,0,0,0.5);}
+.role-emoji{font-size:38px;margin-bottom:18px;display:block;}
+.role-name{font-size:20px;font-weight:600;margin-bottom:8px;}
+.role-card:nth-child(1) .role-name{color:var(--red);}
+.role-card:nth-child(2) .role-name{color:var(--gold);}
+.role-card:nth-child(3) .role-name{color:var(--blue);}
+.role-desc{font-size:13px;color:var(--muted2);line-height:1.7;margin-bottom:24px;}
+.role-perms{display:flex;flex-direction:column;gap:8px;}
+.perm-row{display:flex;align-items:center;gap:9px;font-size:12.5px;color:rgba(238,240,248,0.7);}
+.pcheck{width:18px;height:18px;flex-shrink:0;background:rgba(29,184,122,0.12);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--green);font-weight:700;}
+
+/* HOW IT WORKS */
+.flow-wrap{position:relative;z-index:1;padding:0 60px 110px;max-width:1240px;margin:0 auto;}
+.flow-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:56px;position:relative;}
+.flow-line{position:absolute;top:36px;left:12%;right:12%;height:1px;background:linear-gradient(90deg,transparent,var(--border2) 20%,var(--border2) 80%,transparent);}
+.flow-step{text-align:center;padding:0 16px;position:relative;z-index:1;}
+.flow-num{
+  width:72px;height:72px;border-radius:50%;
+  background:var(--surface);border:1px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;
+  margin:0 auto 22px;
+  font-family:'Playfair Display',serif;font-size:26px;font-weight:900;color:var(--red);
+  position:relative;
+}
+.flow-num::before{content:'';position:absolute;inset:-5px;border-radius:50%;background:radial-gradient(circle,rgba(232,65,90,0.1),transparent 70%);}
+.flow-title{font-size:14.5px;font-weight:500;margin-bottom:8px;}
+.flow-desc{font-size:12.5px;color:var(--muted);line-height:1.65;}
+
+/* CTA */
+.cta-wrap{position:relative;z-index:1;padding:0 60px 110px;max-width:1240px;margin:0 auto;}
+.cta-box{
+  background:linear-gradient(135deg,rgba(232,65,90,0.07),rgba(201,168,76,0.04),rgba(79,114,245,0.05));
+  border:1px solid rgba(232,65,90,0.18);border-radius:24px;
+  padding:80px 60px;text-align:center;position:relative;overflow:hidden;
+}
+.cta-box::before{content:'💃';position:absolute;font-size:240px;opacity:0.04;right:-30px;bottom:-50px;line-height:1;pointer-events:none;transform:rotate(-10deg);}
+.cta-box h2{font-family:'Playfair Display',serif;font-size:48px;font-weight:900;letter-spacing:-1.5px;margin-bottom:16px;}
+.cta-box p{font-size:16px;color:var(--muted2);max-width:480px;margin:0 auto 38px;line-height:1.7;}
+.cta-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+
+/* FOOTER */
+.footer{
+  position:relative;z-index:1;
+  border-top:1px solid var(--border);
+  padding:36px 60px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.footer-brand{display:flex;align-items:center;gap:10px;}
+.footer-logo{width:32px;height:32px;border-radius:8px;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:16px;}
+.footer-name{font-family:'Playfair Display',serif;font-size:16px;font-weight:700;}
+.footer-info{font-size:12px;color:var(--muted);text-align:right;line-height:1.9;}
+.footer-info strong{color:var(--red);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:translateY(0);}}
+
+/* RESPONSIVE */
+@media(max-width:1000px){
+  .navbar{padding:0 24px;}
+  .nb-nav{display:none;}
+  .hero-h1{font-size:46px;letter-spacing:-1.5px;}
+  .sec,.sec-belt,.roles-wrap,.flow-wrap,.cta-wrap{padding-left:24px;padding-right:24px;}
+  .modules-grid,.roles-grid{grid-template-columns:1fr;}
+  .sec-wrap{grid-template-columns:1fr;padding:36px 28px;gap:36px;}
+  .flow-grid{grid-template-columns:1fr 1fr;gap:32px;}
+  .flow-line{display:none;}
+  .footer{flex-direction:column;gap:16px;text-align:center;padding:28px 24px;}
+  .footer-info{text-align:center;}
+  .metrics-box{flex-direction:column;}
+  .metric{border-right:none;border-bottom:1px solid var(--border);}
+  .metric:last-child{border-bottom:none;}
+  .cta-box{padding:48px 28px;}
+  .cta-box h2{font-size:34px;}
+}
+</style>
+</head>
+<body>
+
+<div class="ambient">
+  <div class="amb-c"></div>
+  <div class="amb-c"></div>
+  <div class="amb-c"></div>
+</div>
+<div class="dot-grid"></div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <a class="nb-brand" href="#">
+    <div class="nb-logo">💃</div>
+    <div class="nb-name">DanceFlow</div>
+  </a>
+  <div class="nb-nav">
+    <a href="#modules">Modules</a>
+    <a href="#security">Security</a>
+    <a href="#roles">Roles</a>
+    <a href="#how">How it works</a>
+  </div>
+  <div class="nb-actions">
+    <a href="login.html" class="btn-ghost">Sign In</a>
+    <a href="register.html" class="btn-red">✦ Get Started</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">
+      <div class="badge-dot">✦</div>
+      Secure Dance Group Management
+    </div>
+    <h1 class="hero-h1">Your dance group,<br><em>perfectly organised</em></h1>
+    <p class="hero-p">DanceFlow brings attendance, injuries, performances, and training into one secure platform — built with role-based access, 2FA, and real-time audit logging.</p>
+    <div class="hero-cta">
+      <a href="register.html" class="cta-main">✦ Create Free Account</a>
+      <a href="login.html" class="cta-sec">🔑 Sign In</a>
+    </div>
+    <div class="metrics-box">
+      <div class="metric"><div class="metric-val mv-red">4</div><div class="metric-lbl">Core Modules</div></div>
+      <div class="metric"><div class="metric-val mv-gold">8+</div><div class="metric-lbl">Security Layers</div></div>
+      <div class="metric"><div class="metric-val mv-blue">3</div><div class="metric-lbl">User Roles</div></div>
+      <div class="metric"><div class="metric-val mv-green">2FA</div><div class="metric-lbl">Authentication</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- MODULES -->
+<section class="sec" id="modules">
+  <div class="sec-tag">What you can manage</div>
+  <h2 class="sec-h2">Four modules.<br>One platform.</h2>
+  <p class="sec-lead">Everything your dance group needs — from tracking rehearsal attendance to logging injuries and planning performances.</p>
+  <div class="modules-grid">
+    <a href="attendance.html" class="mod-card">
+      <div class="mod-icon">📋</div>
+      <div>
+        <div class="mod-title">Attendance</div>
+        <div class="mod-desc">Record and monitor who attended each rehearsal and session. View full attendance history for every member at a glance.</div>
+        <div class="mod-pill">Track presence</div>
+      </div>
+    </a>
+    <a href="performances.html" class="mod-card">
+      <div class="mod-icon">🎭</div>
+      <div>
+        <div class="mod-title">Performances</div>
+        <div class="mod-desc">Plan upcoming shows and log past performances. Keep the entire group aligned on venues, dates, and set lists.</div>
+        <div class="mod-pill">Plan shows</div>
+      </div>
+    </a>
+    <a href="injuries.html" class="mod-card">
+      <div class="mod-icon">🩹</div>
+      <div>
+        <div class="mod-title">Injury Reports</div>
+        <div class="mod-desc">Log injuries with treatment notes and recovery status. Coaches stay informed and artists stay safe every session.</div>
+        <div class="mod-pill">Stay safe</div>
+      </div>
+    </a>
+    <a href="training.html" class="mod-card">
+      <div class="mod-icon">🏋️</div>
+      <div>
+        <div class="mod-title">Training Sessions</div>
+        <div class="mod-desc">Schedule drills, choreography sessions, and conditioning plans. Everyone knows what's coming and when.</div>
+        <div class="mod-pill">Train better</div>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- SECURITY -->
+<div class="sec-belt" id="security">
+  <div class="sec-wrap">
+    <div>
+      <div class="sec-tag">Defence in depth</div>
+      <h2 class="sec-h2" style="font-size:38px;">Security you<br>can trust</h2>
+      <p class="sec-lead" style="margin-bottom:32px;">Eight overlapping security layers protect your group's data. If one layer fails, others are already in place.</p>
+      <a href="register.html" class="btn-red" style="padding:13px 28px;font-size:14px;">Join Securely →</a>
+    </div>
+    <div class="sec-list">
+      <div class="sec-row">
+        <div class="sec-ico">🔐</div>
+        <div><h4>JWT + Token Blacklist</h4><p>15-minute access tokens. Refresh tokens blacklisted on every logout — no reuse possible.</p></div>
+      </div>
+      <div class="sec-row">
+        <div class="sec-ico">📧</div>
+        <div><h4>Two-Factor Authentication (2FA)</h4><p>6-digit OTP sent to your Gmail on every login. Password alone is never enough.</p></div>
+      </div>
+      <div class="sec-row">
+        <div class="sec-ico">🤖</div>
+        <div><h4>Image CAPTCHA</h4><p>Canvas-drawn characters with noise lines block automated bot registrations.</p></div>
+      </div>
+      <div class="sec-row">
+        <div class="sec-ico">🧹</div>
+        <div><h4>Input Sanitization</h4><p>Every input is cleaned before storage — HTML stripped, SQL injection blocked.</p></div>
+      </div>
+      <div class="sec-row">
+        <div class="sec-ico">⏱</div>
+        <div><h4>Auto Logout</h4><p>Sessions expire after 15 minutes of inactivity with a 60-second warning modal.</p></div>
+      </div>
+      <div class="sec-row">
+        <div class="sec-ico">🚫</div>
+        <div><h4>Rate Limiting</h4><p>Five failed logins lock the account for 15 minutes — brute force stopped cold.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ROLES -->
+<div class="roles-wrap" id="roles">
+  <div class="sec-tag">Access control</div>
+  <h2 class="sec-h2">The right access<br>for every role</h2>
+  <p class="sec-lead">Principle of Least Privilege — every user gets exactly what they need, nothing more.</p>
+  <div class="roles-grid">
+    <div class="role-card">
+      <span class="role-emoji">👑</span>
+      <div class="role-name">Admin</div>
+      <div class="role-desc">Full control of the system. Manages users, assigns roles, and reviews the full audit trail.</div>
+      <div class="role-perms">
+        <div class="perm-row"><div class="pcheck">✓</div>Full CRUD on all modules</div>
+        <div class="perm-row"><div class="pcheck">✓</div>Create and delete users</div>
+        <div class="perm-row"><div class="pcheck">✓</div>Assign and change roles</div>
+        <div class="perm-row"><div class="pcheck">✓</div>View and clear audit log</div>
+        <div class="perm-row"><div class="pcheck">✓</div>Admin panel access</div>
+      </div>
+    </div>
+    <div class="role-card">
+      <span class="role-emoji">🏋️</span>
+      <div class="role-name">Coach</div>
+      <div class="role-desc">Creates and manages sessions, records attendance, and logs injury reports for the group.</div>
+      <div class="role-perms">
+        <div class="perm-row"><div class="pcheck">✓</div>Create and edit records</div>
+        <div class="perm-row"><div class="pcheck">✓</div>Mark attendance</div>
+        <div class="perm-row"><div class="pcheck">✓</div>Log injury reports</div>
+        <div class="perm-row"><div class="pcheck">✓</div>Schedule training</div>
+        <div class="perm-row"><div class="pcheck">✓</div>View performances</div>
+      </div>
+    </div>
+    <div class="role-card">
+      <span class="role-emoji">💃</span>
+      <div class="role-name">Artist</div>
+      <div class="role-desc">View-only access to attendance, upcoming performances, training schedule, and injury status.</div>
+      <div class="role-perms">
+        <div class="perm-row"><div class="pcheck">✓</div>View attendance records</div>
+        <div class="perm-row"><div class="pcheck">✓</div>View injury reports</div>
+        <div class="perm-row"><div class="pcheck">✓</div>View performances</div>
+        <div class="perm-row"><div class="pcheck">✓</div>View training sessions</div>
+        <div class="perm-row"><div class="pcheck">✓</div>Change own password</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<div class="flow-wrap" id="how">
+  <div class="sec-tag">Getting started</div>
+  <h2 class="sec-h2">Up and running<br>in four steps</h2>
+  <div class="flow-grid">
+    <div class="flow-line"></div>
+    <div class="flow-step">
+      <div class="flow-num">1</div>
+      <div class="flow-title">Create Account</div>
+      <div class="flow-desc">Register with your username, Gmail address, and a strong password. All new accounts start as Artist.</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">2</div>
+      <div class="flow-title">Verify Email</div>
+      <div class="flow-desc">Enter the 6-digit OTP sent to your Gmail to confirm your email and activate your account.</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">3</div>
+      <div class="flow-title">Sign In with 2FA</div>
+      <div class="flow-desc">Log in with credentials then verify with a second OTP. Two-factor authentication on every session.</div>
+    </div>
+    <div class="flow-step">
+      <div class="flow-num">4</div>
+      <div class="flow-title">Manage Everything</div>
+      <div class="flow-desc">Access your dashboard and start managing attendance, injuries, performances, and training.</div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="cta-wrap">
+  <div class="cta-box">
+    <h2>Ready to get organised?</h2>
+    <p>Join DanceFlow today and bring your entire dance group into one secure, professional platform.</p>
+    <div class="cta-btns">
+      <a href="register.html" class="cta-main">✦ Create Free Account</a>
+      <a href="login.html" class="cta-sec">🔑 Sign In</a>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-brand">
+    <div class="footer-logo">💃</div>
+    <div class="footer-name">DanceFlow</div>
+  </div>
+  <div class="footer-info">
+    Module <strong>7032CE</strong> — Secure Software Development<br>
+    Coventry University &nbsp;·&nbsp; PSB Academy &nbsp;·&nbsp; <strong>Vetrivel</strong> &nbsp;·&nbsp; 6313
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DanceFlow - Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0f0f1a;
+            color: white;
+        }
+
+        /* Warning banner */
+        #idle-warning {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            background: #f59e0b;
+            color: #000;
+            text-align: center;
+            padding: 14px;
+            z-index: 9999;
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        #idle-warning button {
+            margin-left: 15px;
+            padding: 5px 14px;
+            background: #000;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .navbar {
+            background: rgba(255,255,255,0.05);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .navbar h1 {
+            color: #e94560;
+            font-size: 1.5rem;
+        }
+
+        .navbar .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .navbar .user-info span {
+            color: rgba(255,255,255,0.7);
+        }
+
+        .btn-logout {
+            background: #e94560;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .btn-logout:hover { background: #c73652; }
+
+        .btn-change-password {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            text-decoration: none;
+        }
+
+        .btn-change-password:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .container {
+            padding: 30px;
+        }
+
+        .welcome {
+            margin-bottom: 30px;
+        }
+
+        .welcome h2 {
+            font-size: 1.8rem;
+            color: white;
+        }
+
+        .welcome p {
+            color: rgba(255,255,255,0.5);
+            margin-top: 5px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 25px;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s;
+            text-decoration: none;
+            color: white;
+            display: block;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: #e94560;
+        }
+
+        .card .icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+
+        .card p {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.85rem;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .stat-box {
+            background: rgba(233,69,96,0.1);
+            border: 1px solid rgba(233,69,96,0.3);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-box .number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #e94560;
+        }
+
+        .stat-box .label {
+            color: rgba(255,255,255,0.5);
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+
+        .session-info {
+            margin-top: 30px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.4);
+        }
+
+        .session-dot {
+            width: 8px;
+            height: 8px;
+            background: #22c55e;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Auto logout warning banner -->
+    <div id="idle-warning">
+        ⚠️ You will be logged out in 2 minutes due to inactivity.
+        <button onclick="resetTimer()">Stay Logged In</button>
+    </div>
+
+    <div class="navbar">
+        <h1>💃 DanceFlow</h1>
+        <div class="user-info">
+            <span id="welcomeUser">Welcome!</span>
+            <a href="change-password.html" class="btn-change-password">
+                🔒 Change Password
+            </a>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="welcome">
+            <h2>Dashboard</h2>
+            <p>Welcome to DanceFlow Management System</p>
+        </div>
+
+        <div class="cards">
+            <a href="attendance.html" class="card">
+                <div class="icon">📋</div>
+                <h3>Attendance</h3>
+                <p>View and manage attendance records</p>
+            </a>
+            <a href="performances.html" class="card">
+                <div class="icon">🎭</div>
+                <h3>Performances</h3>
+                <p>View upcoming performances</p>
+            </a>
+            <a href="injuries.html" class="card">
+                <div class="icon">🩹</div>
+                <h3>Injuries</h3>
+                <p>Track and manage injury reports</p>
+            </a>
+            <a href="training.html" class="card">
+                <div class="icon">🏋️</div>
+                <h3>Training</h3>
+                <p>View training sessions</p>
+            </a>
+            <a href="admin.html" class="card" id="adminCard" style="display:none">
+                <div class="icon">⚙️</div>
+                <h3>Admin Panel</h3>
+                <p>Manage users and system settings</p>
+            </a>
+        </div>
+
+        <div class="stats">
+            <div class="stat-box">
+                <div class="number" id="attendanceCount">-</div>
+                <div class="label">Attendance Records</div>
+            </div>
+            <div class="stat-box">
+                <div class="number" id="performanceCount">-</div>
+                <div class="label">Performances</div>
+            </div>
+            <div class="stat-box">
+                <div class="number" id="injuryCount">-</div>
+                <div class="label">Injury Reports</div>
+            </div>
+            <div class="stat-box">
+                <div class="number" id="trainingCount">-</div>
+                <div class="label">Training Sessions</div>
+            </div>
+        </div>
+
+        <!-- Session status indicator -->
+        <div class="session-info">
+            <div class="session-dot"></div>
+            <span id="sessionStatus">Session active — auto logout after 30 minutes of inactivity</span>
+        </div>
+    </div>
+
+    <script>
+        // ========== AUTH CHECK ==========
+        const token = localStorage.getItem('token');
+        const username = localStorage.getItem('username');
+        const role = localStorage.getItem('role');
+
+        if (!token) {
+            window.location.href = 'login.html';
+        }
+
+        document.getElementById('welcomeUser').textContent = `${username} (${role})`;
+
+        if (role === 'admin') {
+            document.getElementById('adminCard').style.display = 'block';
+        }
+
+        const headers = {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+        };
+
+        // ========== AUTO LOGOUT ==========
+        const IDLE_TIMEOUT = 30 * 60 * 1000;  // 30 minutes
+        const WARNING_TIME =  2 * 60 * 1000;   // warn 2 min before
+        let idleTimer;
+        let warningTimer;
+
+        function resetTimer() {
+            clearTimeout(idleTimer);
+            clearTimeout(warningTimer);
+            hideWarning();
+
+            // Show warning 2 minutes before logout
+            warningTimer = setTimeout(showWarning, IDLE_TIMEOUT - WARNING_TIME);
+
+            // Auto logout after full idle period
+            idleTimer = setTimeout(() => {
+                alert('You have been logged out due to inactivity.');
+                logout();
+            }, IDLE_TIMEOUT);
+        }
+
+        function showWarning() {
+            document.getElementById('idle-warning').style.display = 'block';
+            document.getElementById('sessionStatus').textContent =
+                '⚠️ Session expiring soon — move your mouse or press a key to stay logged in';
+        }
+
+        function hideWarning() {
+            document.getElementById('idle-warning').style.display = 'none';
+            document.getElementById('sessionStatus').textContent =
+                'Session active — auto logout after 30 minutes of inactivity';
+        }
+
+        // Listen for any user activity
+        ['mousemove', 'keypress', 'click', 'scroll', 'touchstart'].forEach(function(event) {
+            document.addEventListener(event, resetTimer);
+        });
+
+        resetTimer(); // start timer on page load
+        // ========== END AUTO LOGOUT ==========
+
+        // ========== LOAD STATS ==========
+        async function loadStats() {
+            try {
+                const [att, perf, inj, train] = await Promise.all([
+                    fetch('http://127.0.0.1:8000/api/attendance/', { headers }),
+                    fetch('http://127.0.0.1:8000/api/performances/', { headers }),
+                    fetch('http://127.0.0.1:8000/api/injuries/', { headers }),
+                    fetch('http://127.0.0.1:8000/api/training/', { headers })
+                ]);
+
+                const attData = await att.json();
+                const perfData = await perf.json();
+                const injData = await inj.json();
+                const trainData = await train.json();
+
+                document.getElementById('attendanceCount').textContent = attData.length;
+                document.getElementById('performanceCount').textContent = perfData.length;
+                document.getElementById('injuryCount').textContent = injData.length;
+                document.getElementById('trainingCount').textContent = trainData.length;
+            } catch (err) {
+                console.error('Error loading stats:', err);
+            }
+        }
+
+        loadStats();
+
+        // ========== LOGOUT ==========
+        async function logout() {
+            const refreshToken = localStorage.getItem('refresh');
+            try {
+                await fetch('http://127.0.0.1:8000/api/logout/', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ refresh: refreshToken })
+                });
+            } catch (err) {
+                console.error('Logout error:', err);
+            }
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>

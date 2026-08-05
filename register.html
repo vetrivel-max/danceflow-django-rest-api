@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DanceFlow - Register</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 460px;
+            backdrop-filter: blur(10px);
+        }
+        .card-header { text-align: center; margin-bottom: 30px; }
+        .logo { color: #e94560; font-size: 2rem; font-weight: 700; margin-bottom: 4px; }
+        .subtitle { color: rgba(255,255,255,0.4); font-size: 0.9rem; margin-bottom: 20px; }
+        .card-header h2 { color: white; font-size: 1.4rem; margin-bottom: 6px; }
+        .card-header p { color: rgba(255,255,255,0.4); font-size: 0.85rem; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label {
+            display: block;
+            color: rgba(255,255,255,0.7);
+            font-size: 0.88rem;
+            margin-bottom: 7px;
+        }
+        .input-wrapper { position: relative; }
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 10px;
+            color: white;
+            font-size: 0.93rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-group input:focus { border-color: #e94560; }
+        .toggle-eye {
+            position: absolute; right: 14px; top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer; color: rgba(255,255,255,0.4);
+            font-size: 1.1rem; user-select: none;
+        }
+        .toggle-eye:hover { color: white; }
+        .strength-bar {
+            margin-top: 7px; height: 4px; border-radius: 4px;
+            background: rgba(255,255,255,0.1); overflow: hidden;
+        }
+        .strength-fill { height: 100%; width: 0%; border-radius: 4px; transition: width 0.3s, background 0.3s; }
+        .strength-text { font-size: 0.76rem; margin-top: 4px; min-height: 16px; }
+        .requirements {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 8px; padding: 10px 14px; margin-top: 8px;
+        }
+        .req-item {
+            display: flex; align-items: center; gap: 7px;
+            padding: 2px 0; color: rgba(255,255,255,0.35);
+            font-size: 0.78rem; transition: color 0.2s;
+        }
+        .req-item.met { color: #22c55e; }
+        .req-item .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+        .artist-badge {
+            display: flex; align-items: center; gap: 10px;
+            background: rgba(34,197,94,0.08);
+            border: 1px solid rgba(34,197,94,0.2);
+            border-radius: 10px; padding: 12px 16px;
+            margin-bottom: 18px; font-size: 0.85rem;
+            color: rgba(255,255,255,0.6);
+        }
+        .artist-badge .icon { font-size: 1.4rem; }
+        .captcha-box {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 10px; padding: 12px 16px;
+            display: flex; align-items: center; gap: 12px;
+        }
+        .captcha-refresh {
+            cursor: pointer; font-size: 1.2rem;
+            color: rgba(255,255,255,0.35); user-select: none;
+        }
+        .captcha-refresh:hover { color: white; }
+        .message {
+            display: none; padding: 12px 16px; border-radius: 10px;
+            font-size: 0.88rem; margin-bottom: 18px; text-align: center;
+        }
+        .message.success { background: rgba(34,197,94,0.15); border: 1px solid rgba(34,197,94,0.3); color: #22c55e; }
+        .message.error { background: rgba(233,69,96,0.15); border: 1px solid rgba(233,69,96,0.3); color: #e94560; }
+        .btn-submit {
+            width: 100%; padding: 13px; background: #e94560;
+            color: white; border: none; border-radius: 10px;
+            font-size: 1rem; font-weight: 600; cursor: pointer;
+            transition: background 0.2s; margin-top: 6px;
+        }
+        .btn-submit:hover { background: #c73652; }
+        .btn-submit:disabled { background: rgba(233,69,96,0.4); cursor: not-allowed; }
+        .login-link {
+            text-align: center; margin-top: 20px;
+            color: rgba(255,255,255,0.4); font-size: 0.88rem;
+        }
+        .login-link a { color: #e94560; text-decoration: none; font-weight: 600; }
+        .login-link a:hover { text-decoration: underline; }
+
+        /* OTP Panel */
+        .otp-panel { display: none; }
+        .otp-panel.active { display: block; }
+        .reg-panel { display: block; }
+        .reg-panel.hidden { display: none; }
+        .email-hint-box {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px; padding: 12px 16px;
+            margin-bottom: 20px; font-size: 0.88rem;
+            color: rgba(255,255,255,0.6);
+            display: flex; align-items: center; gap: 10px;
+        }
+        .otp-inputs { display: flex; gap: 10px; justify-content: center; margin-bottom: 8px; }
+        .otp-digit {
+            width: 50px; height: 56px;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 10px; color: white;
+            font-size: 1.5rem; font-weight: 700;
+            text-align: center; outline: none;
+            transition: border-color 0.2s; padding: 0;
+        }
+        .otp-digit:focus { border-color: #e94560; }
+        .resend-row { text-align: center; margin-top: 12px; font-size: 0.82rem; color: rgba(255,255,255,0.35); }
+        .resend-btn {
+            background: none; border: none; color: #e94560;
+            cursor: pointer; font-size: 0.82rem;
+            text-decoration: underline; font-family: inherit;
+        }
+        .resend-btn:disabled { color: rgba(255,255,255,0.3); cursor: not-allowed; text-decoration: none; }
+        .back-link { text-align: center; margin-top: 14px; font-size: 0.82rem; }
+        .back-link a { color: rgba(255,255,255,0.4); text-decoration: none; }
+        .back-link a:hover { color: white; }
+
+        /* Success screen */
+        .success-screen { display: none; text-align: center; padding: 20px 0; }
+        .success-screen.active { display: block; }
+        .success-icon { font-size: 3.5rem; margin-bottom: 16px; animation: pop 0.5s ease; }
+        @keyframes pop { 0%{transform:scale(0)} 70%{transform:scale(1.2)} 100%{transform:scale(1)} }
+        .success-screen h3 { color: white; font-size: 1.4rem; margin-bottom: 8px; }
+        .success-screen p { color: rgba(255,255,255,0.5); font-size: 0.9rem; line-height: 1.6; }
+        .btn-green { background: #16a34a; margin-top: 24px; }
+        .btn-green:hover { background: #15803d; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <div class="card-header">
+        <div class="logo">💃 DanceFlow</div>
+        <div class="subtitle">Dance Group Management System</div>
+        <h2 id="pageTitle">Create Account</h2>
+        <p id="pageSubtitle">Join DanceFlow to get started</p>
+    </div>
+
+    <div class="message" id="message"></div>
+
+    <!-- PANEL 1 — Registration form -->
+    <div class="reg-panel" id="regPanel">
+        <div class="artist-badge">
+            <span class="icon">🎭</span>
+            <span>New accounts are registered as <strong style="color:#22c55e;">Artist</strong>.
+            Coaches are created by admins only.</span>
+        </div>
+
+        <div class="form-group">
+            <label>Username</label>
+            <input type="text" id="username" placeholder="Choose a username" oninput="clearMessage()">
+        </div>
+
+        <div class="form-group">
+            <label>Gmail Address</label>
+            <input type="email" id="email" placeholder="Enter your Gmail (OTP will be sent here)" oninput="clearMessage()">
+        </div>
+
+        <div class="form-group">
+            <label>Password</label>
+            <div class="input-wrapper">
+                <input type="password" id="password" placeholder="Create a strong password" oninput="checkStrength(this.value)">
+                <span class="toggle-eye" onclick="toggleVisibility('password', this)">👁️</span>
+            </div>
+            <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+            <div class="strength-text" id="strengthText"></div>
+            <div class="requirements">
+                <div class="req-item" id="req-length"><span class="dot"></span> At least 8 characters</div>
+                <div class="req-item" id="req-upper"><span class="dot"></span> At least one uppercase letter</div>
+                <div class="req-item" id="req-number"><span class="dot"></span> At least one number</div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Confirm Password</label>
+            <div class="input-wrapper">
+                <input type="password" id="confirm_password" placeholder="Confirm your password" oninput="checkMatch()">
+                <span class="toggle-eye" onclick="toggleVisibility('confirm_password', this)">👁️</span>
+            </div>
+            <div class="strength-text" id="matchText"></div>
+        </div>
+
+        <div class="form-group">
+            <label>Security Check — Type the characters you see</label>
+            <div class="captcha-box" style="margin-bottom:8px;">
+                <canvas id="captchaCanvas" width="160" height="50" style="border-radius:6px;"></canvas>
+                <span class="captcha-refresh" onclick="generateCaptcha()" title="Refresh">🔄</span>
+            </div>
+            <input type="text" id="captchaAnswer" placeholder="Enter characters above"
+                   style="text-transform:uppercase; letter-spacing:4px;" oninput="clearMessage()">
+        </div>
+
+        <button class="btn-submit" id="submitBtn" onclick="submitStep1()">
+            Send Verification OTP →
+        </button>
+
+        <div class="login-link">
+            Already have an account? <a href="login.html">Login here</a>
+        </div>
+    </div>
+
+    <!-- PANEL 2 — OTP Verification -->
+    <div class="otp-panel" id="otpPanel">
+        <div class="email-hint-box">
+            📧 OTP sent to <strong id="emailHint" style="color:white; margin-left:4px;">your email</strong>
+        </div>
+
+        <div class="form-group">
+            <label style="text-align:center; display:block; margin-bottom:14px;">
+                Enter the 6-digit code from your Gmail
+            </label>
+            <div class="otp-inputs">
+                <input class="otp-digit" maxlength="1" inputmode="numeric" id="o0" oninput="otpInput(this,0)" onkeydown="otpKey(event,0)">
+                <input class="otp-digit" maxlength="1" inputmode="numeric" id="o1" oninput="otpInput(this,1)" onkeydown="otpKey(event,1)">
+                <input class="otp-digit" maxlength="1" inputmode="numeric" id="o2" oninput="otpInput(this,2)" onkeydown="otpKey(event,2)">
+                <input class="otp-digit" maxlength="1" inputmode="numeric" id="o3" oninput="otpInput(this,3)" onkeydown="otpKey(event,3)">
+                <input class="otp-digit" maxlength="1" inputmode="numeric" id="o4" oninput="otpInput(this,4)" onkeydown="otpKey(event,4)">
+                <input class="otp-digit" maxlength="1" inputmode="numeric" id="o5" oninput="otpInput(this,5)" onkeydown="otpKey(event,5)">
+            </div>
+            <div style="text-align:center; font-size:0.78rem; color:rgba(255,255,255,0.3); margin-top:6px;">
+                Check your Gmail inbox (also check spam folder)
+            </div>
+        </div>
+
+        <button class="btn-submit" id="otpBtn" onclick="submitStep2()">
+            Verify & Create Account ✓
+        </button>
+
+        <div class="resend-row">
+            Didn't receive it?
+            <button class="resend-btn" id="resendBtn" disabled onclick="resendOTP()">
+                Resend in <span id="resendCount">60</span>s
+            </button>
+        </div>
+
+        <div class="back-link">
+            <a href="#" onclick="goBack()">← Back to registration</a>
+        </div>
+    </div>
+
+    <!-- PANEL 3 — Success -->
+    <div class="success-screen" id="successScreen">
+        <div class="success-icon">🎉</div>
+        <h3>Account Created!</h3>
+        <p>Welcome to DanceFlow!<br>Your artist account is ready.<br>You can now sign in.</p>
+        <button class="btn-submit btn-green" onclick="window.location.href='login.html'">
+            Go to Login →
+        </button>
+    </div>
+</div>
+
+<script>
+let captchaText = '';
+let userEmail = '';
+let resendInterval = null;
+
+// ── Image CAPTCHA ──────────────────────────────
+function generateCaptcha() {
+    const canvas = document.getElementById('captchaCanvas');
+    const ctx = canvas.getContext('2d');
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    captchaText = '';
+    for (let i = 0; i < 6; i++) captchaText += chars[Math.floor(Math.random() * chars.length)];
+
+    ctx.fillStyle = '#1a1a2e';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < 6; i++) {
+        ctx.strokeStyle = `rgba(${Math.random()*200},${Math.random()*200},${Math.random()*200},0.5)`;
+        ctx.lineWidth = 1; ctx.beginPath();
+        ctx.moveTo(Math.random()*canvas.width, Math.random()*canvas.height);
+        ctx.lineTo(Math.random()*canvas.width, Math.random()*canvas.height);
+        ctx.stroke();
+    }
+    for (let i = 0; i < 40; i++) {
+        ctx.fillStyle = `rgba(255,255,255,${Math.random()*0.3})`;
+        ctx.beginPath();
+        ctx.arc(Math.random()*canvas.width, Math.random()*canvas.height, 1, 0, Math.PI*2);
+        ctx.fill();
+    }
+    const colors = ['#e94560','#60a5fa','#22c55e','#f59e0b','#a78bfa','#fb7185'];
+    for (let i = 0; i < captchaText.length; i++) {
+        ctx.save();
+        ctx.font = `bold ${22 + Math.random()*6}px Arial`;
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.translate(15 + i*23, 32);
+        ctx.rotate((Math.random()-0.5)*0.4);
+        ctx.fillText(captchaText[i], 0, 0);
+        ctx.restore();
+    }
+    document.getElementById('captchaAnswer').value = '';
+}
+generateCaptcha();
+
+// ── Toggle password ────────────────────────────
+function toggleVisibility(id, eye) {
+    const input = document.getElementById(id);
+    input.type = input.type === 'password' ? 'text' : 'password';
+    eye.textContent = input.type === 'password' ? '👁️' : '🙈';
+}
+
+// ── Password strength ──────────────────────────
+function checkStrength(password) {
+    const fill = document.getElementById('strengthFill');
+    const text = document.getElementById('strengthText');
+    const hasLength = password.length >= 8;
+    const hasUpper  = /[A-Z]/.test(password);
+    const hasNumber = /[0-9]/.test(password);
+    document.getElementById('req-length').classList.toggle('met', hasLength);
+    document.getElementById('req-upper').classList.toggle('met', hasUpper);
+    document.getElementById('req-number').classList.toggle('met', hasNumber);
+    const score = [hasLength, hasUpper, hasNumber].filter(Boolean).length;
+    const levels = [
+        {width:'0%',   color:'transparent', label:''},
+        {width:'33%',  color:'#e94560',     label:'❌ Weak'},
+        {width:'66%',  color:'#f59e0b',     label:'⚠️ Fair'},
+        {width:'100%', color:'#22c55e',     label:'✅ Strong'},
+    ];
+    fill.style.width = levels[score].width;
+    fill.style.background = levels[score].color;
+    text.textContent = levels[score].label;
+    text.style.color = levels[score].color;
+    checkMatch();
+}
+
+// ── Confirm match ──────────────────────────────
+function checkMatch() {
+    const pass = document.getElementById('password').value;
+    const conf = document.getElementById('confirm_password').value;
+    const text = document.getElementById('matchText');
+    if (!conf) { text.textContent = ''; return; }
+    text.textContent = pass === conf ? '✅ Passwords match' : '❌ Passwords do not match';
+    text.style.color = pass === conf ? '#22c55e' : '#e94560';
+}
+
+// ── Messages ───────────────────────────────────
+function showMessage(msg, type) {
+    const div = document.getElementById('message');
+    div.textContent = msg; div.className = `message ${type}`; div.style.display = 'block';
+}
+function clearMessage() { document.getElementById('message').style.display = 'none'; }
+
+// ── OTP boxes ──────────────────────────────────
+function otpInput(el, idx) {
+    el.value = el.value.replace(/\D/g, '');
+    if (el.value && idx < 5) document.getElementById('o'+(idx+1)).focus();
+}
+function otpKey(e, idx) {
+    if (e.key === 'Backspace' && !document.getElementById('o'+idx).value && idx > 0)
+        document.getElementById('o'+(idx-1)).focus();
+}
+function getOTP() { return [0,1,2,3,4,5].map(i => document.getElementById('o'+i).value).join(''); }
+function clearOTPBoxes() {
+    [0,1,2,3,4,5].forEach(i => { document.getElementById('o'+i).value = ''; });
+    document.getElementById('o0').focus();
+}
+
+// ── Resend countdown ───────────────────────────
+function startResendCountdown() {
+    let secs = 60;
+    const btn = document.getElementById('resendBtn');
+    const count = document.getElementById('resendCount');
+    btn.disabled = true; count.textContent = secs;
+    clearInterval(resendInterval);
+    resendInterval = setInterval(() => {
+        secs--; count.textContent = secs;
+        if (secs <= 0) {
+            clearInterval(resendInterval);
+            btn.disabled = false;
+            btn.innerHTML = 'Resend OTP';
+        }
+    }, 1000);
+}
+
+// ── Panel switching ────────────────────────────
+function showOTPPanel(emailHint) {
+    document.getElementById('regPanel').classList.add('hidden');
+    document.getElementById('otpPanel').classList.add('active');
+    document.getElementById('pageTitle').textContent = 'Verify Your Email';
+    document.getElementById('pageSubtitle').textContent = 'Enter the OTP sent to your Gmail';
+    document.getElementById('emailHint').textContent = emailHint;
+    clearMessage();
+    document.getElementById('o0').focus();
+    startResendCountdown();
+}
+function goBack() {
+    clearInterval(resendInterval);
+    document.getElementById('regPanel').classList.remove('hidden');
+    document.getElementById('otpPanel').classList.remove('active');
+    document.getElementById('pageTitle').textContent = 'Create Account';
+    document.getElementById('pageSubtitle').textContent = 'Join DanceFlow to get started';
+    clearMessage(); generateCaptcha();
+}
+function showSuccessScreen() {
+    document.getElementById('otpPanel').classList.remove('active');
+    document.getElementById('successScreen').classList.add('active');
+    document.getElementById('pageTitle').textContent = '🎉 Welcome!';
+    document.getElementById('pageSubtitle').textContent = '';
+    document.getElementById('message').style.display = 'none';
+}
+
+// ── STEP 1 — Send OTP ──────────────────────────
+async function submitStep1() {
+    const username = document.getElementById('username').value.trim();
+    const email    = document.getElementById('email').value.trim().toLowerCase();
+    const password = document.getElementById('password').value;
+    const confirm  = document.getElementById('confirm_password').value;
+    const captcha  = document.getElementById('captchaAnswer').value.trim().toUpperCase();
+    const btn      = document.getElementById('submitBtn');
+
+    if (!username || !email || !password || !confirm) { showMessage('❌ Please fill in all fields', 'error'); return; }
+    if (username.length < 3) { showMessage('❌ Username must be at least 3 characters', 'error'); return; }
+    if (!email.includes('@') || !email.includes('.')) { showMessage('❌ Please enter a valid email address', 'error'); return; }
+    if (password !== confirm) { showMessage('❌ Passwords do not match', 'error'); return; }
+    if (password.length < 8) { showMessage('❌ Password must be at least 8 characters', 'error'); return; }
+    if (!/[A-Z]/.test(password)) { showMessage('❌ Password must contain at least one uppercase letter', 'error'); return; }
+    if (!/[0-9]/.test(password)) { showMessage('❌ Password must contain at least one number', 'error'); return; }
+    if (!captcha || captcha !== captchaText) { showMessage('❌ Incorrect CAPTCHA — please try again', 'error'); generateCaptcha(); return; }
+
+    btn.disabled = true; btn.textContent = 'Sending OTP...';
+
+    try {
+        const res = await fetch('http://127.0.0.1:8000/api/register/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ step: '1', username, email, password, captcha_token: 'image_captcha_passed' })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            userEmail = email;
+            showOTPPanel(data.email_hint || email);
+        } else {
+            showMessage('❌ ' + (data.error || 'Something went wrong'), 'error');
+            generateCaptcha();
+        }
+    } catch { showMessage('❌ Network error — make sure server is running', 'error'); }
+    finally { btn.disabled = false; btn.textContent = 'Send Verification OTP →'; }
+}
+
+// ── STEP 2 — Verify OTP ────────────────────────
+async function submitStep2() {
+    const otp = getOTP();
+    const btn = document.getElementById('otpBtn');
+    if (otp.length < 6) { showMessage('❌ Please enter all 6 digits', 'error'); return; }
+
+    btn.disabled = true; btn.textContent = 'Verifying...';
+
+    try {
+        const res = await fetch('http://127.0.0.1:8000/api/register/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ step: '2', email: userEmail, otp })
+        });
+        const data = await res.json();
+        if (res.ok) { clearInterval(resendInterval); showSuccessScreen(); }
+        else { showMessage('❌ ' + (data.error || 'Incorrect OTP'), 'error'); clearOTPBoxes(); }
+    } catch { showMessage('❌ Network error — make sure server is running', 'error'); }
+    finally { btn.disabled = false; btn.textContent = 'Verify & Create Account ✓'; }
+}
+
+// ── Resend OTP ─────────────────────────────────
+async function resendOTP() {
+    const btn = document.getElementById('resendBtn');
+    btn.disabled = true; btn.textContent = 'Sending...';
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+
+    try {
+        const res = await fetch('http://127.0.0.1:8000/api/register/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ step: '1', username, email: userEmail, password, captcha_token: 'image_captcha_passed' })
+        });
+        const data = await res.json();
+        if (res.ok) { showMessage('✅ New OTP sent! Check your Gmail.', 'success'); clearOTPBoxes(); startResendCountdown(); }
+        else { showMessage('❌ ' + (data.error || 'Failed to resend'), 'error'); btn.disabled = false; btn.textContent = 'Resend OTP'; }
+    } catch { showMessage('❌ Network error', 'error'); btn.disabled = false; btn.textContent = 'Resend OTP'; }
+}
+
+// ── Enter key support ──────────────────────────
+document.addEventListener('keypress', e => {
+    if (e.key === 'Enter') {
+        if (document.getElementById('otpPanel').classList.contains('active')) submitStep2();
+        else submitStep1();
+    }
+});
+</script>
+</body>
+</html>
